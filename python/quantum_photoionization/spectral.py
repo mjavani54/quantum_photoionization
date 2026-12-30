@@ -47,8 +47,9 @@ def lines_from_autocorrelation(C, dt, emin=-1.0, emax=4.0, pad=2**21, rel=1e-3):
     pad : int
         Zero-padded FFT length (sets the energy resolution of the peak search).
     rel : float
-        Peaks smaller than rel times the largest are ignored. 1e-3 is robust; 1e-4 picks up
-        window side lobes that can spoil the continuum conversion.
+        Peaks smaller than rel times the largest are ignored. For exact data 1e-4 keeps the weak
+        high-energy lines and the ghost removal handles the side lobes; 1e-5 lets side lobes
+        through and spoils the continuum conversion. With shot noise, 1e-3.
 
     Returns
     -------

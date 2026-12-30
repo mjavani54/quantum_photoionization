@@ -69,6 +69,21 @@ sigma = route2a_time_domain(grid, b, hc.e1, w)["sigma_mb"]
 reference = hc.broadened_reference(w)                 # exact continuum, same broadening
 ```
 
+## Tutorial
+
+`notebooks/tutorial.ipynb` walks through every calculation step by step, with explanations, figures and saved outputs. It runs in about 4 minutes:
+
+1. the continuum on qubits, and why lines must be converted before broadening;
+2. routes 2a and 2b, with and without shot noise;
+3. route 1, VQE with the exact continuum;
+4. route 2c and conditioning;
+5. H@C60 in the self-consistent LDA potential;
+6. the plasmon through the TDLDA cage field;
+7. route 3, qEOM on a correlated ground state;
+8. gate counts.
+
+`notebooks/make_tutorial.py` regenerates the notebook from source, without outputs; run it in Jupyter afterwards.
+
 ## Examples
 
 - `examples/free_h_quickstart.py` runs routes 2a and 2b for free H against the exact grid, in under a minute.

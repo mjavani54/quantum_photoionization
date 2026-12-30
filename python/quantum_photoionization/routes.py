@@ -112,7 +112,7 @@ def route1_vqe(system, basis, n_qubits, reps, block=None, starts=6, seed=1):
 
 # ---------------------------------------------------------------- routes 2a / 2b
 def route2a_time_domain(dvr, state, e1, photon_ev, fwhm=0.5, occ=1.0, dt=0.02, t_max=2400.0,
-                        sample_stride=2, shots=None, rng=None, rel=1e-3, C=None):
+                        sample_stride=2, shots=None, rng=None, rel=None, C=None):
     """Route 2a: lines from the dipole autocorrelation, converted and broadened.
 
     Parameters
@@ -133,8 +133,10 @@ def route2a_time_domain(dvr, state, e1, photon_ev, fwhm=0.5, occ=1.0, dt=0.02, t
     shots : int, optional
         Shots per Hadamard test (None: exact C(t)).
     rng : numpy.random.Generator, optional
-    rel : float
-        Peak threshold of the Fourier line search.
+    rel : float, optional
+        Peak threshold of the Fourier line search, relative to the strongest peak. Default:
+        1e-4 for exact C(t), which keeps the weak lines up to ~80 eV; 1e-3 with shots,
+        where the shot floor removes weaker lines anyway.
     C : ndarray, optional
         Precomputed exact C(t) at the sampling times (skips the evolution).
 
@@ -149,6 +151,8 @@ def route2a_time_domain(dvr, state, e1, photon_ev, fwhm=0.5, occ=1.0, dt=0.02, t
     tau = dt * sample_stride
     Cm = C if shots is None else hadamard_sample(C, shots, rng)
     wmin = 1e-6 if shots is None else shot_floor(shots, len(C))
+    if rel is None:
+        rel = 1e-4 if shots is None else 1e-3
     E, w = lines_from_autocorrelation(Cm, tau, rel=rel)
     E, w = remove_ghost_lines(Cm, tau, E, w, wmin=wmin)
     sig = lines_to_cross_section(E, w, norm2, e1, photon_ev, fwhm=fwhm, occ=occ)
