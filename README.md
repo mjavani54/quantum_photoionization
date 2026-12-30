@@ -71,7 +71,7 @@ reference = hc.broadened_reference(w)                 # exact continuum, same br
 
 ## Tutorial
 
-`notebooks/tutorial.ipynb` walks through every calculation step by step, with explanations, figures and saved outputs. It runs in about 4 minutes:
+`notebooks/tutorial.ipynb` walks through every calculation step by step, with explanations, figures and saved outputs. It runs in about 20 minutes, most of it the 0.1 eV TDLDA scan of part 6:
 
 1. the continuum on qubits, and why lines must be converted before broadening;
 2. routes 2a and 2b, with and without shot noise;

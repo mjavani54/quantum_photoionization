@@ -18,7 +18,7 @@ All quantum algorithms are simulated on a classical computer with exact statevec
 | 3 | Route 1: VQE bound state with the exact continuum | ~10 s |
 | 4 | Route 2c: variational linear response, and why conditioning matters | ~1 min |
 | 5 | H@C60 in the self-consistent LDA potential (needs atoms_at_fullerene) | ~10 s |
-| 6 | The C60 plasmon through the TDLDA cage field | ~3 min |
+| 6 | The C60 plasmon through the TDLDA cage field | ~20 min (0.1 eV grid) |
 | 7 | Route 3: qEOM on a correlated VQE ground state of an H + plasmon model | ~10 s |
 | 8 | Gate counts (needs qiskit) | seconds |
 
@@ -232,10 +232,10 @@ In TDLDA, the photon field acting on H 1s is screened by the 240 cage electrons:
 
 Because V_scf depends on ω, the initial state does too. The states at all energies are compressed into 8 principal states, and a quantum computer measures their 64 correlation functions once. The cross section at every energy then follows classically.
 
-To keep the tutorial short we use a 1 eV photon-energy grid (the TDLDA solve takes ~1.5 s per energy)."""))
+We use a 0.1 eV photon-energy grid, as in the paper, so that the narrow resonances below 30 eV are resolved. The TDLDA solve takes about 1.5 s per energy, so this cell runs for about 17 minutes; set the step to 0.5 or 1 eV for a quick look."""))
 
 cells.append(code("""from quantum_photoionization import cage_field_cross_section, exact_cage_field_cross_section
-Ev = np.arange(12.0, 80.0001, 1.0)
+Ev = np.arange(12.0, 80.0001, 0.1)                           # photon energies (eV); 681 TDLDA solves
 r2, field = HC.tdlda_field(Ev)                                # classical TDLDA screened field
 td = HC.tdlda_cross_section(Ev, field)                        # classical TDLDA H 1s cross section
 Phi = np.array([gc.dipole_state(HC.r, HC.u, np.interp(HC.r, r2, f.real, right=0) + 1j * np.interp(HC.r, r2, f.imag, right=0))
@@ -243,7 +243,7 @@ Phi = np.array([gc.dipole_state(HC.r, HC.u, np.interp(HC.r, r2, f.real, right=0)
 q = cage_field_cross_section(gc, Phi, Ev, HC.e1, occ=HC.occ, rank=8, t_max=2400.0)
 free = H.exact_cross_section(Ev) * AU_TO_MB
 print(f"rank-8 truncation error {q['truncation']:.1e}; {q['n_correlation_functions']} correlation functions")
-for lo, hi in ((13.7, 30), (30, 50)):
+for lo, hi in ((13.7, 30), (30, 50), (50, 80)):
     s = (Ev >= lo) & (Ev <= hi)
     print(f"H@C60 / free H, {lo}-{hi} eV: classical TDLDA {np.median(td[s]/free[s]):.2f}, quantum + cage field {np.median(q['sigma_mb'][s]/free[s]):.2f}")
 
@@ -251,10 +251,10 @@ fig, ax = plt.subplots(figsize=(6, 3.4))
 ax.semilogy(Ev, td, "k", lw=1, label="H@C60, classical TDLDA")
 ax.semilogy(Ev, q["sigma_mb"], lw=1, label="H@C60, quantum + cage field")
 ax.semilogy(Ev[free > 0], free[free > 0], color="0.55", ls="--", label="free H")
-ax.set(xlabel="photon energy (eV)", ylabel="H 1s cross section (Mb)", title="Plasmon-driven enhancement (unbroadened, 1 eV grid)")
+ax.set(xlabel="photon energy (eV)", ylabel="H 1s cross section (Mb)", title="Plasmon-driven enhancement (unbroadened, 0.1 eV grid)")
 ax.legend(frameon=False, fontsize=8); plt.show()"""))
 
-cells.append(md("""Below 30 eV the plasmon raises the H 1s cross section several-fold; above the plasmon it falls below the free-atom value. The quantum calculation reproduces both. Its remaining difference from classical TDLDA is the 7-qubit box error. On the coarse 1 eV grid the narrow resonances are only sampled; use a 0.1 eV grid for the full structure (`examples/reproduce_paper.py`)."""))
+cells.append(md("""Below 30 eV the plasmon raises the H 1s cross section several-fold; above the plasmon it falls below the free-atom value. The quantum calculation reproduces both. The narrow resonances below 30 eV, which a coarse grid only samples, are resolved here and reproduced by the quantum calculation. The remaining difference from classical TDLDA is the 7-qubit box error."""))
 
 cells.append(md("""## 7. Route 3: correlated excitations in an H + plasmon model
 
@@ -265,7 +265,7 @@ from quantum_photoionization import PlasmonToyModel, fit_plasmon_mode, lanczos_p
 
 wgt = np.abs(np.interp(r2, HC.r, HC.u)); wgt /= wgt.sum()
 screen = np.array([np.sum(wgt * r2 * f) / np.sum(wgt * r2**2) for f in field])        # V_scf / r near the centre
-mode = fit_plasmon_mode(Ev, median_filter(screen.real, 5) + 1j * median_filter(screen.imag, 5))
+mode = fit_plasmon_mode(Ev, median_filter(screen.real, 31) + 1j * median_filter(screen.imag, 31))
 e_n, U = gc.eigen(); occ_p = U[:, e_n < HC.e1]                                           # occupied cage p levels
 eps, z = lanczos_pseudostates(gc.H, bc - occ_p @ (occ_p.T @ bc), 7)
 toy = PlasmonToyModel(HC.e1, eps, z, mode["omega"], mode["dipole"], mode["kappa"])
