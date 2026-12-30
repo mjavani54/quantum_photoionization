@@ -1,0 +1,24 @@
+0.001 30000 0.0  0                                        ! dr, ngrid, zat, imod
+240.  1.18  10000  -7.54  0.1 0.0 1.0  1.0  4.d-5         ! Z, rs, iter, V0, a0, alph, cex, ccor, pren
+0.38 1.0  0.79 6.7                                        ! cpot, sic, v00, rgg
+0 0 -1  ! 1s-2
+1 0 -1	! 1p-6
+2 0 -1	! 1d-10
+3 0 -1	! 1f-14
+4 0 -1	! 1g-18
+5 0 -1	! 1h-22
+6 0 -1	! 1i-26
+7 0 -1	! 1j-30
+0 1 -1	! 2s-2
+1 1 -1	! 2p-6
+8 0 -1  ! 1k-34
+2 1 -1	! 2d-10
+3 1 -1	! 2f-14
+9 0 18	! 1l-18 (solo 18)
+4 1 -1	! 2g-18
+5 1 10  ! 2h-22 (solo 10)
+-1 0 0
+
+Empty C60 (jellium shell, 240 electrons), copied from atoms_at_fullerene
+examples/inputs/C60/ground.inp. See that file for the meaning of every entry.
+Everything below the "-1 0 0" line is ignored by the code.

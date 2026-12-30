@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "quantum_photoionization: photoionization cross sections of H and H@C60 with simulated quantum algorithms"
+type: software
+version: 0.1.0
+authors:
+  - family-names: Javani
+    given-names: Mohammad H.
+repository-code: "https://github.com/mjavani54/quantum_photoionization"
+license: AGPL-3.0-only
+keywords:
+  - quantum algorithms
+  - photoionization
+  - endohedral fullerene
+  - C60
+  - VQE
+  - quantum Krylov
+  - qEOM
+  - TDLDA
+references:
+  - type: software
+    title: "atoms_at_fullerene: LDA/TDLDA photoionization of atoms confined in C60"
+    authors:
+      - family-names: Javani
+        given-names: Mohammad H.
+    repository-code: "https://github.com/mjavani54/atoms_at_fullerene"

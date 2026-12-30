@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "quantum_photoionization"
+version = "0.1.0"
+description = "Photoionization cross sections of H and H@C60 with simulated quantum algorithms (VQE, time-domain, Krylov, variational response, qEOM)"
+readme = "README.md"
+license = {text = "AGPL-3.0-only"}
+authors = [{name = "Mohammad H. Javani"}]
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24", "scipy>=1.10", "atoms_at_fullerene>=1.0"]
+
+[project.optional-dependencies]
+qiskit = ["qiskit>=1.2"]
+examples = ["pandas>=1.4", "matplotlib>=3.5"]
+test = ["pytest>=7"]
+
+[project.urls]
+Repository = "https://github.com/mjavani54/quantum_photoionization"
+"Classical model" = "https://github.com/mjavani54/atoms_at_fullerene"
+
+[tool.setuptools]
+package-dir = {"" = "python"}
+packages = ["quantum_photoionization"]
+
+[tool.setuptools.package-data]
+quantum_photoionization = ["data/*.inp"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["slow: needs atoms_at_fullerene ground states"]
